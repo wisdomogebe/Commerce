@@ -1,0 +1,91 @@
+<!--This document contains markup for listing detail page of the Commerce web application. some features that are yet to be implemented are: Closing of bids; letting the user whose bid won know that they won the bid; letting other users know that the bid has been closed.
+I may want to add additional styles to the comment session and other parts of the code but it is not compulsory. -->
+{% extends "auctions/layout.html" %}
+
+{% block body %}
+    <h1>{{ listing.title }}</h1>
+    <i>Created on {{ listing.date }} by <strong>{{ listing.user }}</strong></i>
+    
+    {% if listing.closed == False %}
+        {% if user == listing.user %}
+            <form action="" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="close" value="close">
+                <input type="submit" value="close listing">
+            </form>
+        {% else %}
+            <form method="POST" action="{% url 'watchlist' %}">
+                {% csrf_token %}
+                <input type="hidden" value="{{ listing.id }}" name="listing">
+                <input type="submit" value="watchlist">
+            </form>
+        {% endif %}
+    {% else %}
+        <h3 style="color: red;">This listing is no longer active </h3>
+        {% if user == auction_winner %}
+            <h3><i>Congratulations! You won the auction.</i></h3>
+        {% else %}
+            {% if auction_winner %}
+                <h3>{{ auction_winner }} has won the auction.</h3>
+            {% else %}
+                <h3>There was no bid for this listing</h3>
+            {% endif %}
+        {% endif %}
+    {% endif %}
+
+    <br/>
+    {% if listing.image %}
+        <img class="listing-detail-image" src="{{ listing.image }}">
+    {% endif %}
+    <p><Strong>Description:</Strong> {{ listing.description }}</p>
+    <p><strong>Categories:</strong> <ul>{% for category in listing.category.all %}<li>{{ category }}</li>{% endfor %}</ul></p>
+
+    <hr>
+
+    <h3>Initial price: ${{ listing.starting_bid }}</h3>
+    <h3>Bids</h3>
+    {% for bid in listing.bids.all %}
+    <p>
+        <li><strong>{{ bid.user }}</li></strong>
+        ${{ bid.amount }}
+    </p>
+    {% endfor %}
+    
+    {% if listing.closed == False %}
+        <form method="POST" action="">
+            {% csrf_token %}
+            <input type="hidden" value="{{ listing.id }}" name="listing">
+            <table>
+                {{ bid_form.as_table }}
+            </table>
+            <input type="submit" value="Place bid">
+            </form>
+    {% else %}
+    {% endif %}
+
+    <hr>
+
+    <h3>Comments</h3>
+    {% for comment in listing.comments.all %}    
+    <div class="comment-container">
+        <p><strong>{{ comment.user }}</strong></p>
+        <i>{{ comment.date }}</i>
+        <p>
+            {{ comment.content }}
+        </p>
+    </div>  
+    {% endfor %}
+
+    {% if listing.closed == False %}
+        <h4>Add Comment</h4>
+        <form method="POST" action="{% url 'comment' %}">
+            {% csrf_token %}
+            <input type="hidden" value="{{ listing.id }}" name="listing">
+            <table>
+                {{ comment_form.as_table }}
+            </table>
+            <input type="submit" value="Add comment">
+        </form>
+    {% endif %}
+
+{% endblock %}

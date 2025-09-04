@@ -1,0 +1,38 @@
+body {
+    padding: 10px;
+    background: rgb(241, 237, 237);
+}
+
+
+.listing {
+    border: 2px solid aqua;
+    border-radius: 6px;
+    margin: 6px;
+    padding-left: 4px;
+}
+
+.listing-image {
+    width: 200px;
+    height: 200px;
+}
+
+.listing-detail-image {
+    width: 400px;
+    height: 400px;
+}
+
+li {
+    list-style-type: none;
+}
+
+a:hover {
+    text-decoration: none;
+    color: aqua;
+}
+
+.comment-container {
+    border: 2px solid aqua;
+    border-radius: 6px;
+    margin: 2px;
+    padding: 2px;
+}
